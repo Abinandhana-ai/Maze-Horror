@@ -55,12 +55,12 @@ const levels = [
     "#.##..#.####.###.#..#",
     "#....##....#...#.#..#",
     "####....##.#.#.#.#..#",
-    "#......M...#.#...#..#",
-    "#.##########.#####..#",
+    "#..........#.#...#..#",
+    "#.##########.M####..#",
     "#...........#......#",
     "#.####.####.#.####..#",
     "#....#......#.......#",
-    "#.M..####..........#",
+    "#....####..........#",
     "####################"
   ]
 ];
@@ -84,7 +84,71 @@ let levelWon = false;
 let lastFrame = 0;
 let monsterMoveTimer = 0;
 let animationId = null;
+let ambienceOscillator = null;
+let ambienceGain = null;
+let audioContext = null;
 
+function ensureAudio() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  if (!audioContext) {
+    audioContext = new AudioContextClass();
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+}
+
+function playTone(frequency, duration = 0.2, type = "sine", volume = 0.08, delay = 0) {
+  if (!audioContext) return;
+
+  const startAt = audioContext.currentTime + delay;
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, startAt);
+
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start(startAt);
+  oscillator.stop(startAt + duration + 0.03);
+}
+
+function playVictorySound() {
+  [523, 659, 784, 1047].forEach((frequency, index) => {
+    playTone(frequency, 0.45, "triangle", 0.1, index * 0.15);
+  });
+}
+
+function playGameOverSound() {
+  [220, 165, 110, 73].forEach((frequency, index) => {
+    playTone(frequency, 0.5, "sawtooth", 0.08, index * 0.22);
+  });
+}
+
+
+function startHorrorAmbience() {
+  if (!audioContext || ambienceOscillator) return;
+
+  ambienceOscillator = audioContext.createOscillator();
+  ambienceGain = audioContext.createGain();
+
+  ambienceOscillator.type = "sine";
+  ambienceOscillator.frequency.value = 55;
+  ambienceGain.gain.value = 0.015;
+
+  ambienceOscillator.connect(ambienceGain);
+  ambienceGain.connect(audioContext.destination);
+  ambienceOscillator.start();
+}
 function showOnly(panel) {
   [
     mainMenu,
@@ -175,6 +239,8 @@ function startLevel(index, resetScore = false) {
 
   if (resetScore) {
     score = 0;
+    ensureAudio();
+    startHorrorAmbience();
     elapsed = 0;
   }
 
@@ -273,7 +339,11 @@ function movePlayer(dx, dy) {
   const nextY = player.y + dy;
 
   if (isWall(nextX, nextY)) return;
+    const onMirror = mirrors.some(
+     mirror => mirror.x === nextX && mirror.y === nextY
+  );
 
+if (onMirror) return;
   player.x = nextX;
   player.y = nextY;
   score += 10;
@@ -338,6 +408,11 @@ function endGame(won) {
   gameOver = true;
   running = false;
   levelWon = won;
+  if (won) {
+  playVictorySound();
+} else {
+  playGameOverSound();
+}
   stopGameLoop();
 
   if (won) {
@@ -484,7 +559,7 @@ function draw() {
     ctx.shadowBlur = 12;
   }
 
-  ctx.fillText("🧙", playerX, playerY);
+  ctx.fillText("👼", playerX, playerY);
   ctx.restore();
 
   if (paused) {
