@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maze Horror — The House of Echoes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-container">
+    <header class="game-header">
+      <p class="eyebrow">A MIRROR MAZE NIGHTMARE</p>
+      <h1>MAZE HORROR</h1>
+      <p>Some houses remember who entered.</p>
+    </header>
+
+    <section id="mainMenu" class="screen menu-screen">
+      <p class="eyebrow">WELCOME TO</p>
+      <h2>THE HOUSE OF ECHOES</h2>
+      <p class="intro">
+        The mirrors show what the darkness hides. Find the exit before it finds you.
+      </p>
+      <div class="menu-buttons">
+        <button id="playMenuButton">PLAY</button>
+        <button id="howToButton" class="secondary">HOW TO PLAY</button>
+        <button id="settingsButton" class="secondary">SETTINGS</button>
+      </div>
+    </section>
+
+    <section id="levelMenu" class="screen hidden">
+      <h2>CHOOSE YOUR NIGHT</h2>
+      <p class="muted">Complete a level to unlock the next one.</p>
+      <div id="levelButtons" class="level-buttons"></div>
+      <button id="levelBackButton" class="secondary">BACK</button>
+    </section>
+
+    <section id="howToPanel" class="screen hidden">
+      <h2>HOW TO PLAY</h2>
+      <ul>
+        <li>Move with <b>W A S D</b> or the <b>Arrow Keys</b>.</li>
+        <li>Click a mirror to select it.</li>
+        <li>Press <b>Q</b> to rotate selected mirror left; <b>E</b> to rotate right.</li>
+        <li>Reach the glowing exit. Avoid the devil.</li>
+      </ul>
+      <button id="howBackButton" class="secondary">BACK</button>
+    </section>
+
+    <section id="settingsPanel" class="screen hidden">
+      <h2>SETTINGS</h2>
+      <label class="setting-row">
+        <input id="reducedEffects" type="checkbox">
+        Reduce visual effects
+      </label>
+      <p class="muted">Sound settings can be added when audio is introduced.</p>
+      <button id="settingsBackButton" class="secondary">BACK</button>
+    </section>
+
+    <section id="gameScreen" class="hidden">
+      <section class="game-info">
+        <span id="level">Level: 1</span>
+        <span id="timer">Time: 00:00</span>
+        <span id="score">Score: 0</span>
+      </section>
+
+      <canvas id="gameCanvas" width="800" height="480" tabindex="0" aria-label="Maze game area"></canvas>
+
+      <section class="game-controls">
+        <p>MOVE: WASD / ARROWS</p>
+        <p>MIRROR: CLICK, Q / E</p>
+        <button id="pauseButton">PAUSE</button>
+        <button id="restartButton" class="secondary">RESTART</button>
+        <button id="menuButton" class="secondary">MENU</button>
+      </section>
+
+      <p id="message" aria-live="polite">Find mirrors. Reveal the devil. Reach the exit.</p>
+    </section>
+
+    <section id="endPanel" class="screen hidden">
+      <h2 id="endTitle">GAME OVER</h2>
+      <p id="endText"></p>
+      <div class="menu-buttons">
+        <button id="retryButton">RETRY</button>
+        <button id="nextLevelButton">NEXT LEVEL</button>
+        <button id="endMenuButton" class="secondary">MAIN MENU</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
