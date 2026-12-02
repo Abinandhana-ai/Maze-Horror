@@ -133,7 +133,22 @@ function playGameOverSound() {
     playTone(frequency, 0.5, "sawtooth", 0.08, index * 0.22);
   });
 }
+function showCelebration() {
+  const celebration = document.createElement("div");
+  celebration.textContent = "🎉 ✨ 🎊 ✨ 🎉";
+  celebration.style.position = "fixed";
+  celebration.style.top = "20%";
+  celebration.style.left = "50%";
+  celebration.style.transform = "translateX(-50%)";
+  celebration.style.fontSize = "40px";
+  celebration.style.zIndex = "9999";
+  celebration.style.pointerEvents = "none";
+  celebration.style.animation = "celebratePop 1.5s ease-out";
 
+  document.body.appendChild(celebration);
+
+  setTimeout(() => celebration.remove(), 1500);
+}
 
 function startHorrorAmbience() {
   if (!audioContext || ambienceOscillator) return;
@@ -410,6 +425,7 @@ function endGame(won) {
   levelWon = won;
   if (won) {
   playVictorySound();
+  showCelebration();
 } else {
   playGameOverSound();
 }
