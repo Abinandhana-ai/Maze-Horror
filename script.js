@@ -461,11 +461,11 @@ function endGame(won) {
 
   if (won) {
   endTitle.textContent = `LEVEL ${level + 1} COMPLETED`;
-  endText.innerHTML = `CONGRATULATIONS!<br>Score: ${score}`;
+  endText.innerHTML = `<span class="congrats">CONGRATULATIONS!!</span><br><br><span class="score-text">Score: ${score}</span>`;
   nextLevelButton.classList.toggle("hidden", level >= levels.length - 1);
 } else {
   endTitle.textContent = "GAME OVER!";
-  endText.textContent = `The devil caught you. Score: ${score}`;
+  endText.innerHTML = `<span class="congrats">The devil caught you.!</span><br><br><span class="score-text">Score: ${score}</span>`;
   nextLevelButton.classList.add("hidden");
 }
 

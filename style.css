@@ -469,3 +469,18 @@ button:disabled {
   45% { opacity: 0.9; }
   60% { opacity: 0; }
 }
+#endTitle,
+#endText {
+  font-size: 24px;
+}
+
+.congrats {
+ color: #ff344f;
+  text-shadow: 0 0 8px #ff1744, 0 0 25px #ff1744, 0 0 50px #b00020;
+  animation: horrorGlow 1.5s ease-in-out infinite alternate;
+}
+
+.score-text {
+  color: white;
+  font-size: 24px;
+}
