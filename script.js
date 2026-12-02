@@ -134,22 +134,20 @@ function playGameOverSound() {
   });
 }
 function showCelebration() {
-  const celebration = document.createElement("div");
-  celebration.textContent = "🎉 ✨ 🎊 ✨ 🎉";
-  celebration.style.position = "fixed";
-  celebration.style.top = "20%";
-  celebration.style.left = "50%";
-  celebration.style.transform = "translateX(-50%)";
-  celebration.style.fontSize = "40px";
-  celebration.style.zIndex = "9999";
-  celebration.style.pointerEvents = "none";
-  celebration.style.animation = "celebratePop 1.5s ease-out";
+  const lightning = document.createElement("div");
+  lightning.className = "lightning-celebration";
 
-  document.body.appendChild(celebration);
+  for (let i = 0; i < 3; i++) {
+    const bolt = document.createElement("div");
+    bolt.className = "lightning-bolt";
+    bolt.style.left = `${25 + i * 25}%`;
+    bolt.style.animationDelay = `${i * 0.12}s`;
+    lightning.appendChild(bolt);
+  }
 
-  setTimeout(() => celebration.remove(), 1500);
+  document.body.appendChild(lightning);
+  setTimeout(() => lightning.remove(), 1200);
 }
-
 function startHorrorAmbience() {
   if (!audioContext || ambienceOscillator) return;
 
@@ -403,13 +401,43 @@ function moveMonsters() {
 
   checkGameState();
 }
+function playerOnBeam() {
+  const directions = [
+    { x: 1, y: 0 },
+    { x: 0, y: 1 },
+    { x: -1, y: 0 },
+    { x: 0, y: -1 }
+  ];
 
+  for (const mirror of mirrors) {
+    const direction = directions[mirror.direction];
+    let x = mirror.x;
+    let y = mirror.y;
+
+    for (let step = 0; step < 3; step++) {
+      x += direction.x;
+      y += direction.y;
+
+      if (isWall(x, y)) break;
+
+      if (player.x === x && player.y === y) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
 function checkGameState() {
   for (const monster of monsters) {
     if (monster.x === player.x && monster.y === player.y) {
       endGame(false);
       return;
     }
+  }
+    if (playerOnBeam()) {
+    endGame(false);
+    return;
   }
 
   if (player.x === exit.x && player.y === exit.y) {
@@ -432,14 +460,14 @@ function endGame(won) {
   stopGameLoop();
 
   if (won) {
-    endTitle.textContent = "LEVEL COMPLETE!";
-    endText.textContent = `You escaped Level ${level + 1}. Score: ${score}`;
-    nextLevelButton.classList.toggle("hidden", level >= levels.length - 1);
-  } else {
-    endTitle.textContent = "GAME OVER";
-    endText.textContent = `The devil caught you. Score: ${score}`;
-    nextLevelButton.classList.add("hidden");
-  }
+  endTitle.textContent = `LEVEL ${level + 1} COMPLETED`;
+  endText.innerHTML = `CONGRATULATIONS!<br>Score: ${score}`;
+  nextLevelButton.classList.toggle("hidden", level >= levels.length - 1);
+} else {
+  endTitle.textContent = "GAME OVER!";
+  endText.textContent = `The devil caught you. Score: ${score}`;
+  nextLevelButton.classList.add("hidden");
+}
 
   showOnly(endPanel);
 }
@@ -468,7 +496,7 @@ function drawBeam(mirror) {
   ctx.beginPath();
   ctx.moveTo(x * TILE + TILE / 2, y * TILE + TILE / 2);
 
-  for (let step = 0; step < 12; step++) {
+  for (let step = 0; step < 3; step++) {
     x += direction.x;
     y += direction.y;
 
