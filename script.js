@@ -527,6 +527,48 @@ document.addEventListener("keydown", event => {
   if (key === "e") rotateSelectedMirror(1);
 });
 
+function movePlayerToward(tileX, tileY) {
+  if (!running || paused || gameOver || isWall(tileX, tileY)) return;
+
+  const queue = [{ x: player.x, y: player.y, firstStep: null }];
+  const visited = new Set([`${player.x},${player.y}`]);
+  const directions = [
+    { x: 1, y: 0 },
+    { x: -1, y: 0 },
+    { x: 0, y: 1 },
+    { x: 0, y: -1 }
+  ];
+
+  while (queue.length) {
+    const current = queue.shift();
+
+    if (current.x === tileX && current.y === tileY) {
+      if (current.firstStep) {
+        movePlayer(
+          current.firstStep.x - player.x,
+          current.firstStep.y - player.y
+        );
+      }
+      return;
+    }
+
+    for (const direction of directions) {
+      const x = current.x + direction.x;
+      const y = current.y + direction.y;
+      const key = `${x},${y}`;
+
+      if (!isWall(x, y) && !visited.has(key)) {
+        visited.add(key);
+        queue.push({
+          x,
+          y,
+          firstStep: current.firstStep || { x, y }
+        });
+      }
+    }
+  }
+}
+
 canvas.addEventListener("click", event => {
   if (!running || paused || gameOver) return;
 
@@ -540,16 +582,19 @@ canvas.addEventListener("click", event => {
   const tileX = Math.floor(clickX / TILE);
   const tileY = Math.floor(clickY / TILE);
 
-  selectedMirror = mirrors.findIndex(
+  const mirrorIndex = mirrors.findIndex(
     mirror => mirror.x === tileX && mirror.y === tileY
   );
 
-  if (selectedMirror !== -1) {
+  if (mirrorIndex !== -1) {
+    selectedMirror = mirrorIndex;
     message.textContent = "Mirror selected. Press Q or E to rotate.";
-  } else {
-    selectedMirror = null;
+    draw();
+    return;
   }
 
+  selectedMirror = null;
+  movePlayerToward(tileX, tileY);
   draw();
 });
 
