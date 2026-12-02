@@ -484,7 +484,7 @@ function draw() {
     ctx.shadowBlur = 12;
   }
 
-  ctx.fillText("🧍", playerX, playerY);
+  ctx.fillText("🧙", playerX, playerY);
   ctx.restore();
 
   if (paused) {
